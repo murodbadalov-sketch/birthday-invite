@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marjona's 20th Birthday Party 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Garamond', serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .cherry {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .sticker {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.5;
+            animation: rotate 8s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #c41e3a;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Envelope styles */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .envelope {
+            width: 350px;
+            height: 240px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .envelope.opened {
+            animation: openEnvelope 1s forwards;
+        }
+
+        @keyframes openEnvelope {
+            0% {
+                transform: rotateX(0deg);
+            }
+            50% {
+                transform: rotateX(15deg);
+            }
+            100% {
+                transform: rotateX(90deg);
+                opacity: 0;
+            }
+        }
+
+        .envelope-front {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8b3a3a 0%, #b8464b 100%);
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .envelope-flap {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(135deg, #a03a3a 0%, #c85057 100%);
+            top: 0;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            z-index: 5;
+        }
+
+        .heart-decoration {
+            position: absolute;
+            color: #c41e3a;
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .heart1 { top: 20px; left: 30px; animation: beat 1.5s infinite; }
+        .heart2 { top: 20px; right: 30px; animation: beat 1.5s infinite 0.3s; }
+        .heart3 { bottom: 20px; left: 25px; animation: beat 1.5s infinite 0.6s; }
+        .heart4 { bottom: 20px; right: 25px; animation: beat 1.5s infinite 0.9s; }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8b3a3a;
+            font-size: 0.9rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Modal with image */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0) rotate(-10deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #8b3a3a;
+            background: none;
+            border: none;
+            z-index: 10;
+            transition: transform 0.3s;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.2);
+        }
+
+        /* Invitation content */
+        .invitation-content {
+            text-align: center;
+            color: #8b3a3a;
+            margin-top: 60px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .invitation-content h1 {
+            font-size: 1.2rem;
+            font-weight: normal;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .name {
+            font-size: 2.5rem;
+            font-style: italic;
+            color: #c41e3a;
+            margin: 10px 0;
+            font-family: 'Brush Script MT', cursive;
+        }
+
+        .number {
+            font-size: 4rem;
+            color: #c41e3a;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .party-label {
+            font-size: 1.5rem;
+            color: #a03a3a;
+            font-style: italic;
+            margin: 15px 0;
+        }
+
+        .details {
+            font-size: 1.1rem;
+            color: #8b3a3a;
+            margin: 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .location {
+            font-size: 1rem;
+            color: #8b3a3a;
+            margin-top: 15px;
+        }
+
+        /* Timer */
+        .timer-container {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .timer-label {
+            font-size: 0.9rem;
+            color: #8b3a3a;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timer {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .timer-box {
+            background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .timer-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #c41e3a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label-small {
+            font-size: 0.7rem;
+            color: #8b3a3a;
+            text-transform: uppercase;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* Decorative elements */
+        .decorative-cherries {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: translateX(-50%) rotate(-5deg); }
+            50% { transform: translateX(-50%) rotate(5deg); }
+        }
+
+        .flowers {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.7;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .flower1 { top: 10%; left: 5%; animation-delay: 0s; }
+        .flower2 { top: 15%; right: 5%; animation-delay: 1s; }
+        .flower3 { bottom: 10%; left: 8%; animation-delay: 2s; }
+        .flower4 { bottom: 15%; right: 8%; animation-delay: 3s; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .envelope {
+                width: 280px;
+                height: 200px;
+            }
+
+            .envelope-front {
+                font-size: 2rem;
+            }
+
+            .name {
+                font-size: 2rem;
+            }
+
+            .number {
+                font-size: 3rem;
+            }
+
+            .timer {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .invitation-content {
+                margin-top: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative elements -->
+    <div class="cherry" style="top: 10%; left: 10%;">🍒</div>
+    <div class="cherry" style="top: 20%; right: 15%; animation-delay: 1s;">🍒</div>
+    <div class="cherry" style="bottom: 20%; left: 8%; animation-delay: 2s;">🍒</div>
+    <div class="cherry" style="bottom: 10%; right: 10%; animation-delay: 3s;">🍒</div>
+
+    <div class="sticker" style="top: 15%; right: 5%;">💕</div>
+    <div class="sticker" style="bottom: 25%; left: 3%; animation-delay: 2s;">💕</div>
+    <div class="sticker" style="top: 50%; right: 3%; animation-delay: 4s;">🎀</div>
+
+    <div class="flowers flower1">🌸</div>
+    <div class="flowers flower2">🌹</div>
+    <div class="flowers flower3">🌸</div>
+    <div class="flowers flower4">🌹</div>
+
+    <div class="container">
+        <div class="decorative-cherries">🍒 ✨ 🍒</div>
+
+        <!-- Envelope -->
+        <div class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="envelope" id="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-front">
+                    <div class="heart-decoration heart1">❤️</div>
+                    <div class="heart-decoration heart2">❤️</div>
+                    <div class="heart-decoration heart3">❤️</div>
+                    <div class="heart-decoration heart4">❤️</div>
+                    <span>💌</span>
+                </div>
+            </div>
+            <div class="click-hint">✨ Click to open ✨</div>
+        </div>
+
+        <!-- Invitation content -->
+        <div class="invitation-content">
+            <h1>you are invited to</h1>
+            <div class="name">Marjona's</div>
+            <div class="number">20</div>
+            <div class="party-label">birthday party</div>
+            <div class="details">
+                July ▪ 21 ▪ 18:00
+            </div>
+            <div class="location">
+                📍 Brasserie Labzak
+            </div>
+
+            <!-- Timer -->
+            <div class="timer-container">
+                <div class="timer-label">Countdown</div>
+                <div class="timer">
+                    <div class="timer-box">
+                        <div class="timer-value" id="days">0</div>
+                        <div class="timer-label-small">Days</div>
+                    </div>
+                    <div class="timer-box">
+                        <div class="timer-value" id="hours">0</div>
+                        <div class="timer-label-small">Hours</div>
+                    </div>
+                    <div class="timer-box">
+                        <div class="timer-value" id="minutes">0</div>
+                        <div class="timer-label-small">Minutes</div>
+                    </div>
+                    <div class="timer-box">
+                        <div class="timer-value" id="seconds">0</div>
+                        <div class="timer-label-small">Seconds</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for image -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <img id="birthdayImage" src="" alt="Birthday Invitation" class="modal-image">
+        </div>
+    </div>
+
+    <script>
+        // Timer countdown
+        function updateTimer() {
+            const targetDate = new Date('2026-07-21T18:00:00').getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance > 0) {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            }
+        }
+
+        // Open envelope
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const modal = document.getElementById('imageModal');
+
+            envelope.classList.add('opened');
+            createConfetti();
+
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 500);
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            const envelope = document.getElementById('envelope');
+
+            modal.classList.remove('show');
+            setTimeout(() => {
+                envelope.classList.remove('opened');
+            }, 300);
+        }
+
+        // Close modal on background click
+        document.getElementById('imageModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+
+        // Create confetti
+        function createConfetti() {
+            const colors = ['#c41e3a', '#f48fb1', '#fce4ec', '#8b3a3a'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // Add confetti fall animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(${window.innerHeight + 50}px) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize timer
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // Load image from URL parameter or local storage
+        window.addEventListener('load', function() {
+            const imageUrl = sessionStorage.getItem('birthdayImageUrl') || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 600%22%3E%3Crect fill=%22%23f8bbd0%22 width=%22400%22 height=%22600%22/%3E%3Ctext x=%22200%22 y=%22300%22 font-size=%2248%22 fill=%22%238b3a3a%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3EYou are invited!%3C/text%3E%3Ccircle cx=%22200%22 cy=%22150%22 r=%2280%22 fill=%22none%22 stroke=%22%23c41e3a%22 stroke-width=%223%22/%3E%3Ctext x=%22200%22 y=%22155%22 font-size=%2280%22 fill=%22%23c41e3a%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3E%F0%9F%8D%92%3C/text%3E%3C/svg%3E';
+            document.getElementById('birthdayImage').src = imageUrl;
+        });
+    </script>
+</body>
+</html>
